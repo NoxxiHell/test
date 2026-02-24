@@ -1,7 +1,6 @@
-# ============================================================================
+
 # MÓDULO: Lógica de Autenticación — Modelo USUARIOS
 # Tablas: Usuario, Datos_Usuario, Rol_Usuario, Token, Bitacora_Sesion
-# ============================================================================
 
 import mysql.connector
 import hashlib

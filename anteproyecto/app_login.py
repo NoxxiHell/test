@@ -53,16 +53,16 @@ class AppAndamios(ctk.CTk):
             ctk.CTkLabel(frame, image=img, text="").pack()
         else:
             ctk.CTkLabel(frame, text="⚙", font=("Arial", 50),
-                         text_color=COLOR_GRIS_CLARO).pack()
+                        text_color=COLOR_GRIS_CLARO).pack()
         ctk.CTkLabel(frame, text="ANDAMIOS Y PROYECTOS",
-                     font=("Roboto", 18, "bold"),
-                     text_color=COLOR_BLANCO).pack(pady=(6, 0))
+                    font=("Roboto", 18, "bold"),
+                    text_color=COLOR_BLANCO).pack(pady=(6, 0))
         ctk.CTkLabel(frame, text="TORRES",
-                     font=("Roboto", 26, "bold"),
-                     text_color=COLOR_ROJO).pack()
+                font=("Roboto", 26, "bold"),
+                    text_color=COLOR_ROJO).pack()
         ctk.CTkLabel(frame, text="Sistema de Producción",
-                     font=("Roboto", 11),
-                     text_color=COLOR_GRIS_CLARO).pack(pady=(2, 0))
+                    font=("Roboto", 11),
+                    text_color=COLOR_GRIS_CLARO).pack(pady=(2, 0))
 
     def _separador(self, parent):
         ctk.CTkFrame(parent, height=2, fg_color=COLOR_ROJO).pack(
@@ -106,9 +106,9 @@ class AppAndamios(ctk.CTk):
 
     def _footer(self, parent):
         ctk.CTkLabel(parent,
-                     text="© 2024 Andamios y Proyectos Torres S.A. de C.V.",
-                     font=("Roboto", 9),
-                     text_color=COLOR_GRIS_CLARO).pack(side="bottom", pady=14)
+                    text="© 2024 Andamios y Proyectos Torres S.A. de C.V.",
+                    font=("Roboto", 9),
+                    text_color=COLOR_GRIS_CLARO).pack(side="bottom", pady=14)
 
     def limpiar_ventana(self):
         for w in self.winfo_children():
@@ -127,8 +127,8 @@ class AppAndamios(ctk.CTk):
         self._separador(frame)
 
         ctk.CTkLabel(frame, text="INICIAR SESIÓN",
-                     font=("Roboto", 18, "bold"),
-                     text_color=COLOR_BLANCO).pack(pady=(0, 8))
+                    font=("Roboto", 18, "bold"),
+                    text_color=COLOR_BLANCO).pack(pady=(0, 8))
 
         self.ent_id   = self._entry_std(frame, "👤  Usuario")
         self.ent_pass = self._entry_std(frame, "🔒  Contraseña", show="●")
@@ -154,8 +154,8 @@ class AppAndamios(ctk.CTk):
 
     def mostrar_restablecer(self):
         """Pantalla de restablecimiento en 2 pasos:
-           Paso 1 → validar usuario + token
-           Paso 2 → ingresar nueva contraseña
+        Paso 1 → validar usuario + token
+        Paso 2 → ingresar nueva contraseña
         """
         self.limpiar_ventana()
         self.geometry("500x820")
