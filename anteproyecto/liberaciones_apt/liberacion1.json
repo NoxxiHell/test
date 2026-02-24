@@ -1,0 +1,29 @@
+[
+  {
+    "folio": "LIB1-0001",
+    "fecha": "13/02/2026",
+    "orden": "510",
+    "materiales": [],
+    "total_pzas": "",
+    "pzas_muestreo": "",
+    "observaciones": "",
+    "factura": "",
+    "liberado": false
+  },
+  {
+    "folio": "LIB1-0002",
+    "fecha": "13/02/2026",
+    "orden": "484",
+    "materiales": [
+      {
+        "nombre": "larguero horizontal 1.5 metros",
+        "cantidad": "200"
+      }
+    ],
+    "total_pzas": "200",
+    "pzas_muestreo": "26",
+    "observaciones": "ninguna ",
+    "factura": "767",
+    "liberado": true
+  }
+]

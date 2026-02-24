@@ -1,0 +1,214 @@
+[
+    {
+        "numero_orden": "510",
+        "tipo": "ESTANDAR",
+        "material": "larguero",
+        "clave": "32",
+        "piezas_total": 20,
+        "material_tubo": "100",
+        "dimension_corte": "90",
+        "piezas_por_tira": "89",
+        "tiras_a_cortar": "100",
+        "observaciones": "",
+        "fecha_creacion": "2026-02-13 10:00:54",
+        "liberado": false,
+        "fecha_liberacion": null
+    },
+    {
+        "numero_orden": "76",
+        "tipo": "ESTANDAR",
+        "material": "LAGURTO",
+        "clave": "178",
+        "piezas_total": 399,
+        "material_tubo": "TUBO 1 PLUGADA",
+        "dimension_corte": "100",
+        "piezas_por_tira": "20",
+        "tiras_a_cortar": "12",
+        "observaciones": "NINGUNA",
+        "fecha_creacion": "2026-02-13 10:38:23",
+        "liberado": false
+    },
+    {
+        "numero_orden": "8878",
+        "tipo": "PRIORITARIO",
+        "fecha": "",
+        "material": "larguero",
+        "clave": "123",
+        "piezas_total": "500",
+        "componentes": [
+            {
+                "material": "tubo 1 11/2",
+                "dimensiones": "178",
+                "piezas_tira": "3",
+                "tiras": "100"
+            }
+        ],
+        "observaciones": "",
+        "elaboro_nombre": "",
+        "elaboro_cargo": "",
+        "fecha_revision": "",
+        "fecha_creacion": "2026-02-13 11:23:23",
+        "liberado": false
+    },
+    {
+        "numero_orden": "990",
+        "tipo": "PRIORITARIO",
+        "fecha": "13/02/2026",
+        "material": "laguero horizontal",
+        "clave": "189",
+        "piezas_total": "300",
+        "componentes": [
+            {
+                "material": "tubo ptr",
+                "dimensiones": "300",
+                "piezas_tira": "7",
+                "tiras": "100"
+            }
+        ],
+        "observaciones": "ninguna",
+        "elaboro_nombre": "",
+        "elaboro_cargo": "",
+        "fecha_revision": "13/02/2026",
+        "fecha_creacion": "2026-02-13 11:27:46",
+        "liberado": false
+    },
+    {
+        "numero_orden": "484",
+        "tipo": "ESTANDAR",
+        "fecha": "13/02/2026",
+        "material": "larguero horizontal 1.5 metros",
+        "clave": "271",
+        "piezas_total": "200",
+        "componentes": [
+            {
+                "material": "tubo 1 1/2 C40",
+                "dimensiones": "994.5 mm",
+                "piezas_tira": "6",
+                "tiras": "33"
+            }
+        ],
+        "observaciones": "ninguna",
+        "elaboro_nombre": "johan",
+        "elaboro_cargo": "ingeniero en calidad",
+        "fecha_revision": "13/02/2026",
+        "fecha_creacion": "2026-02-13 16:14:35",
+        "liberado": false
+    },
+    {
+        "numero_orden": "492",
+        "tipo": "ESTANDAR",
+        "fecha": "13/02/2026",
+        "material": "diagonal contraventeo para larguero",
+        "clave": "200",
+        "piezas_total": "50",
+        "componentes": [
+            {
+                "material": "tubo  1 1/2 c30",
+                "dimensiones": "2104",
+                "piezas_tira": "2",
+                "tiras": "50"
+            }
+        ],
+        "observaciones": "ninguna",
+        "elaboro_nombre": "johan",
+        "elaboro_cargo": "ingeniero de calidad",
+        "fecha_revision": "13/02/2026",
+        "fecha_creacion": "2026-02-13 16:30:53",
+        "liberado": false
+    },
+    {
+        "numero_orden": "507",
+        "tipo": "ESTANDAR",
+        "fecha": "13/02/2026",
+        "material": "escalera marina 6 pies",
+        "clave": "184",
+        "piezas_total": "80",
+        "componentes": [
+            {
+                "material": "tubo 1 pulgada c40",
+                "dimensiones": "1800 mm",
+                "piezas_tira": "3",
+                "tiras": ""
+            }
+        ],
+        "observaciones": "ninguna",
+        "elaboro_nombre": "johan",
+        "elaboro_cargo": "ingeniero de calidad",
+        "fecha_revision": "13/02/2026",
+        "fecha_creacion": "2026-02-13 16:37:48",
+        "liberado": false
+    },
+    {
+        "numero_orden": "900",
+        "tipo": "ESTANDAR",
+        "fecha": "17/02/2026",
+        "material": "ESCALERA RECTA INTERNA D-7 CON PASAMANOS(STIN7)",
+        "clave": "250",
+        "piezas_total": "10",
+        "componentes": [
+            {
+                "material": "Perfil 3” x 1” C16",
+                "dimensiones": "2880 mm",
+                "piezas_tira": "2",
+                "tiras": ""
+            },
+            {
+                "material": "Tubo 1\" C 30",
+                "dimensiones": "190 mm",
+                "piezas_tira": "31",
+                "tiras": ""
+            },
+            {
+                "material": "Escalones",
+                "dimensiones": "Plano Independiente",
+                "piezas_tira": "",
+                "tiras": ""
+            },
+            {
+                "material": "Ganchos (Placa ¼”)",
+                "dimensiones": "Proveedor",
+                "piezas_tira": "",
+                "tiras": ""
+            }
+        ],
+        "observaciones": "-ninguna",
+        "elaboro_nombre": "johan",
+        "elaboro_cargo": "ingeniero de calidad",
+        "fecha_revision": "17/02/2026",
+        "fecha_creacion": "2026-02-17 10:49:24",
+        "liberado": false
+    },
+    {
+        "numero_orden": "234",
+        "tipo": "PRIORITARIO",
+        "fecha": "19/02/2026",
+        "material": "ESCALERA INTERNA EN \"Z\"",
+        "clave": "113",
+        "piezas_total": "32",
+        "componentes": [
+            {
+                "material": "Tubo 1 1/4” C 30",
+                "dimensiones": "2813 mm",
+                "piezas_tira": "2",
+                "tiras": ""
+            },
+            {
+                "material": "Solera 1/8” x 1 ½”",
+                "dimensiones": "180 mm",
+                "piezas_tira": "33",
+                "tiras": ""
+            },
+            {
+                "material": "Tubo 1” C 30",
+                "dimensiones": "190 mm",
+                "piezas_tira": "31",
+                "tiras": ""
+            }
+        ],
+        "observaciones": "-ninguna",
+        "elaboro_nombre": "johan",
+        "elaboro_cargo": "encargado de produccion",
+        "creado_por": "200",
+        "fecha_creacion": "2026-02-19 16:12:32"
+    }
+]
