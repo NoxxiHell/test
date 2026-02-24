@@ -1,6 +1,6 @@
 import customtkinter as ctk
 from tkinter import messagebox
-import requests # ← ¡Nueva librería para conectarse a la API!
+import requests # ← Librería para conectarse a la API
 
 # --- CONFIGURACIÓN DE COLORES CORPORATIVOS ANDAMIOS TORRES ---
 ctk.set_appearance_mode("dark")
@@ -16,28 +16,34 @@ COLOR_VERDE = "#2e7d32"
 
 
 # ============================================================================
-# NUEVO MÓDULO: Cliente de la API (Reemplaza a la conexión directa a Base de Datos)
+# MÓDULO: Cliente de la API (Reemplaza a la conexión directa a Base de Datos)
 # ============================================================================
 class AuthAPIClient:
     def __init__(self):
-        # ⚠ ATENCIÓN: Asegúrate de que esta URL coincida con la de tu servidor (Postman)
+        # ⚠ Asegúrate de que esta URL coincida con la de tu servidor
         self.base_url = "http://192.168.137.50:8000"
 
     def login(self, nombre_usuario: str, password: str) -> dict:
         try:
-            # ⚠ OJO: Revisa si en tu API las llaves son "usuario" y "contraseña" (como en tu Postman) 
-            # o si son "nombre_usuario" y "password". Aquí asumo el formato estándar de tu backend.
-            datos = {"nombre_usuario": nombre_usuario, "password": password}
+            # ▶ CAMBIO AQUÍ: Usamos las llaves exactas que recibe tu API en Postman
+            datos = {"usuario": nombre_usuario, "contraseña": password}
             
             respuesta = requests.post(f"{self.base_url}/auth/login", json=datos)
-            return respuesta.json()
+            resultado = respuesta.json()
+            
+            # ▶ TRUCO DE DEPURACIÓN: Esto imprimirá la respuesta en tu terminal de VS Code
+            print("--- RESPUESTA DE LA API (LOGIN) ---")
+            print(resultado)
+            print("-----------------------------------")
+            
+            return resultado
         except requests.exceptions.RequestException as e:
             return {'success': False, 'message': 'No se pudo conectar al servidor API.', 'user': None, 'intentos': 0, 'bloqueado': False}
 
     def registrar_usuario(self, nombre_usuario: str, correo: str, password: str) -> dict:
         try:
             datos = {"nombre_usuario": nombre_usuario, "correo": correo, "password": password}
-            respuesta = requests.post(f"{self.base_url}/api/registro", json=datos)
+            respuesta = requests.post(f"{self.base_url}/auth/registro", json=datos)
             return respuesta.json()
         except requests.exceptions.RequestException as e:
             return {'success': False, 'message': 'No se pudo conectar al servidor API.', 'token': None, 'user': None}
@@ -45,7 +51,7 @@ class AuthAPIClient:
     def verificar_token(self, nombre_usuario: str, correo: str, token: int) -> dict:
         try:
             datos = {"nombre_usuario": nombre_usuario, "correo": correo, "token": token}
-            respuesta = requests.post(f"{self.base_url}/api/verificar-token", json=datos)
+            respuesta = requests.post(f"{self.base_url}/auth/verificar-token", json=datos)
             return respuesta.json()
         except requests.exceptions.RequestException as e:
             return {'success': False, 'message': 'No se pudo conectar al servidor API.', 'idUsuario': None}
@@ -53,7 +59,7 @@ class AuthAPIClient:
     def cambiar_contrasena(self, id_usuario: int, nueva_password: str) -> dict:
         try:
             datos = {"id_usuario": id_usuario, "nueva_password": nueva_password}
-            respuesta = requests.post(f"{self.base_url}/api/cambiar-contrasena", json=datos)
+            respuesta = requests.post(f"{self.base_url}/auth/cambiar-contrasena", json=datos)
             return respuesta.json()
         except requests.exceptions.RequestException as e:
             return {'success': False, 'message': 'No se pudo conectar al servidor API.'}
@@ -70,7 +76,7 @@ class AppAndamios(ctk.CTk):
         self.configure(fg_color=COLOR_AZUL_MARINO)
         self.resizable(False, False)
 
-        # ▶ AQUÍ ESTÁ EL CAMBIO PRINCIPAL: Instanciamos el cliente de la API
+        # Instanciamos el cliente de la API
         self.auth = AuthAPIClient() 
         self.mostrar_login()
 
@@ -81,7 +87,6 @@ class AppAndamios(ctk.CTk):
     # ======================== VISTAS ========================
 
     def mostrar_login(self):
-        """Renderiza la pantalla de login"""
         self.limpiar_ventana()
         self.geometry("500x750")
 
@@ -171,7 +176,6 @@ class AppAndamios(ctk.CTk):
     # ======================== VISTA DE RECUPERACIÓN ========================
 
     def mostrar_recuperar(self):
-        """Pantalla de recuperación en 2 pasos"""
         self.limpiar_ventana()
         self.geometry("500x750")
         
@@ -193,11 +197,7 @@ class AppAndamios(ctk.CTk):
         separador = ctk.CTkFrame(self._frame_rec, height=2, fg_color=COLOR_ROJO)
         separador.pack(fill="x", padx=50, pady=10)
 
-        self._lbl_instruccion = ctk.CTkLabel(
-            self._frame_rec,
-            text="Ingresa tus datos y el token de 4 dígitos.",
-            font=("Roboto", 13), text_color=COLOR_GRIS_CLARO
-        )
+        self._lbl_instruccion = ctk.CTkLabel(self._frame_rec, text="Ingresa tus datos y el token de 4 dígitos.", font=("Roboto", 13), text_color=COLOR_GRIS_CLARO)
         self._lbl_instruccion.pack(pady=5)
 
         self._form_rec = ctk.CTkFrame(self._frame_rec, fg_color="transparent")
@@ -206,20 +206,15 @@ class AppAndamios(ctk.CTk):
         self._render_recuperar_paso1()
 
         self._btn_rec_accion = ctk.CTkButton(
-            self._frame_rec, text="VERIFICAR IDENTIDAD",
-            command=self._procesar_recuperacion,
-            width=320, height=45, font=("Roboto", 15, "bold"),
-            fg_color=COLOR_ROJO, hover_color="#b71c1c", corner_radius=10
+            self._frame_rec, text="VERIFICAR IDENTIDAD", command=self._procesar_recuperacion,
+            width=320, height=45, font=("Roboto", 15, "bold"), fg_color=COLOR_ROJO, hover_color="#b71c1c", corner_radius=10
         )
         self._btn_rec_accion.pack(pady=20)
 
         ctk.CTkButton(
-            self._frame_rec, text="← Regresar al Login",
-            command=self.mostrar_login,
-            width=320, height=40, font=("Roboto", 13),
-            fg_color="transparent", border_width=2,
-            border_color=COLOR_GRIS_CLARO, hover_color=COLOR_AZUL_MARINO,
-            text_color=COLOR_GRIS_CLARO
+            self._frame_rec, text="← Regresar al Login", command=self.mostrar_login,
+            width=320, height=40, font=("Roboto", 13), fg_color="transparent", border_width=2,
+            border_color=COLOR_GRIS_CLARO, hover_color=COLOR_AZUL_MARINO, text_color=COLOR_GRIS_CLARO
         ).pack()
 
     def _render_recuperar_paso1(self):
@@ -260,15 +255,16 @@ class AppAndamios(ctk.CTk):
             messagebox.showwarning("Campos Vacíos", "Por favor completa todos los campos")
             return
 
-        # ▶ ESTA LLAMADA AHORA VIAJA POR INTERNET A TU API
+        # Llama a la API
         resultado = self.auth.login(nombre_usuario, password)
 
-        if resultado['success']:
+        # ▶ CAMBIO AQUÍ: Usamos .get('success') para evitar KeyError si la API devuelve otro formato
+        if resultado.get('success'):
             messagebox.showinfo(
                 "✓ Acceso Concedido",
-                f"Bienvenido/a {resultado['user']['nombre']}\n\n"
-                f"Rol: {resultado['user']['rango']}\n"
-                f"Puesto: {resultado['user']['puesto']}"
+                f"Bienvenido/a {resultado.get('user', {}).get('nombre', 'Usuario')}\n\n"
+                f"Rol: {resultado.get('user', {}).get('rango', 'N/A')}\n"
+                f"Puesto: {resultado.get('user', {}).get('puesto', 'N/A')}"
             )
         elif resultado.get('bloqueado'):
             messagebox.showerror(
@@ -277,7 +273,9 @@ class AppAndamios(ctk.CTk):
                 "Contacta al Subdirector General."
             )
         else:
-            messagebox.showerror("✗ Error de Autenticación", resultado['message'])
+            # Si hay un error, lo mostramos, o ponemos un texto genérico si no existe 'message'
+            mensaje_error = resultado.get('message', 'Credenciales incorrectas o problema de comunicación con la API.')
+            messagebox.showerror("✗ Error de Autenticación", mensaje_error)
 
     def ejecutar_registro(self):
         nombre_usuario = self.reg_usuario.get().strip()
@@ -297,19 +295,18 @@ class AppAndamios(ctk.CTk):
             messagebox.showwarning("Contraseña Débil", "La contraseña debe tener al menos 4 caracteres")
             return
 
-        # ▶ VIAJA A LA API
         resultado = self.auth.registrar_usuario(nombre_usuario, correo, password)
 
-        if resultado['success']:
+        if resultado.get('success'):
             messagebox.showinfo(
                 "✓ Registro Exitoso",
                 f"Usuario creado correctamente.\n\n"
-                f"🔑 TU TOKEN DE ACCESO: {resultado['token']}\n\n"
+                f"🔑 TU TOKEN DE ACCESO: {resultado.get('token', 'N/A')}\n\n"
                 f"⚠ Guárdalo en un lugar seguro. Lo necesitarás si olvidas tu contraseña."
             )
             self.mostrar_login()
         else:
-            messagebox.showerror("Error en Registro", resultado['message'])
+            messagebox.showerror("Error en Registro", resultado.get('message', 'Error desconocido al registrar.'))
             
     def _procesar_recuperacion(self):
         if self._rec_paso == 1:
@@ -327,15 +324,14 @@ class AppAndamios(ctk.CTk):
                 messagebox.showerror("Token Inválido", "El token debe contener solo números.")
                 return
 
-            # ▶ VIAJA A LA API
             resultado = self.auth.verificar_token(usuario, correo, token_int)
             
-            if resultado['success']:
-                self._rec_id_usuario = resultado['idUsuario']
+            if resultado.get('success'):
+                self._rec_id_usuario = resultado.get('idUsuario')
                 self._rec_paso = 2
                 self._render_recuperar_paso2()
             else:
-                messagebox.showerror("Error de Verificación", resultado['message'])
+                messagebox.showerror("Error de Verificación", resultado.get('message', 'Datos incorrectos.'))
 
         elif self._rec_paso == 2:
             nueva_pass = self._rec_nueva_pass.get()
@@ -353,14 +349,13 @@ class AppAndamios(ctk.CTk):
                 messagebox.showwarning("Contraseña Débil", "La contraseña debe tener al menos 4 caracteres.")
                 return
 
-            # ▶ VIAJA A LA API
             resultado = self.auth.cambiar_contrasena(self._rec_id_usuario, nueva_pass)
             
-            if resultado['success']:
+            if resultado.get('success'):
                 messagebox.showinfo("✅ Éxito", "Contraseña actualizada y cuenta reactivada.\nYa puedes iniciar sesión.")
                 self.mostrar_login()
             else:
-                messagebox.showerror("Error", resultado['message'])
+                messagebox.showerror("Error", resultado.get('message', 'No se pudo actualizar la contraseña.'))
 
 if __name__ == "__main__":
     app = AppAndamios()
