@@ -1,6 +1,6 @@
 import customtkinter as ctk
 from tkinter import messagebox
-from auth_logic_1 import AuthLogic  # Asegúrate de que apunte a auth_logic_1
+from backend.auth_logic_1 import AuthLogic  # Asegúrate de que apunte a auth_logic_1
 
 # --- CONFIGURACIÓN DE COLORES CORPORATIVOS ANDAMIOS TORRES ---
 ctk.set_appearance_mode("dark")
