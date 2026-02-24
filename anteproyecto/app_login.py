@@ -4,7 +4,7 @@ from PIL import Image
 import os
 from auth_logic import AuthLogic
 
-# --- CONFIGURACIÓN DE COLORES CORPORATIVOS ANDAMIOS TORRES ---
+# --- CONFIGURACIÓN DE COLORES CORPORATIVOS ANDAMIOS TORRES ---fghcgjcgjcgjcgj
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
