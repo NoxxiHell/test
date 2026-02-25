@@ -5,7 +5,7 @@
 
 import customtkinter as ctk
 from tkinter import messagebox
-from logica import AuthLogic   # ← Importamos solo la lógica
+from logica_auth import AuthLogic   # ← Importamos solo la lógica
 
 # --- CONFIGURACIÓN DE COLORES CORPORATIVOS ANDAMIOS TORRES ---
 ctk.set_appearance_mode("dark")
