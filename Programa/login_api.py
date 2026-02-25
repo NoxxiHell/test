@@ -68,7 +68,7 @@ class AuthAPIClient:
         """Verifica el token recibido por correo"""
         try:
             datos = {"token": token}
-            respuesta = requests.post("http://192.168.137.50:8000/auth/verificar_token", json=datos)
+            respuesta = requests.post(f"{self.base_url}/auth/verificar_token", json=datos)
             resultado = respuesta.json()
             print("--- RESPUESTA DE LA API (VERIFICAR TOKEN) ---")
             print(resultado)
