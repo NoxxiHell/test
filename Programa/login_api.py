@@ -88,13 +88,18 @@ class AuthAPIClient:
             print(f"URL: {url}")
             print(f"Datos: {datos}")
             respuesta = requests.post(url, json=datos, timeout=5)
+            print(f"HTTP Status: {respuesta.status_code}")
+            print(f"Body: '{respuesta.text}'")
+            # Respuesta vacia con 200/204 = exito
+            if respuesta.status_code in (200, 201, 204) and not respuesta.text.strip():
+                return {"status": "success", "message": "Contrasena actualizada correctamente."}
             resultado = respuesta.json()
-            print("--- RESPUESTA CAMBIAR CONTRASEÑA ---")
+            print("--- RESPUESTA CAMBIAR CONTRASENA ---")
             print(resultado)
             return resultado
-        except requests.exceptions.RequestException as e:
-            print(f"Error conexion: {e}")
-            return {'status': 'error', 'message': f'Error: {e}'}
+        except Exception as e:
+            print(f"Error: {e}")
+            return {"status": "error", "message": f"Error: {e}"}
 
 
 # ============================================================================
