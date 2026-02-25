@@ -326,6 +326,9 @@ class AppAndamios(ctk.CTk):
 
         resultado = self.auth.login(nombre_usuario, password)
 
+        # 🔍 DEBUG TEMPORAL: muestra la respuesta exacta de la API en pantalla
+        messagebox.showinfo("🔍 Respuesta de la API (DEBUG)", str(resultado))
+
         if resultado.get('success'):
             messagebox.showinfo(
                 "✓ Acceso Concedido",
