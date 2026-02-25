@@ -77,16 +77,19 @@ class AuthAPIClient:
 
     def cambiar_contrasena(self, nombre_usuario: str, nueva_password: str) -> dict:
         try:
+            # ✅ URL con ñ codificada para evitar errores de encoding
+            url = f"{self.base_url}/auth/cambiar_contrase%C3%B1a"
             datos = {
                 "usuario": nombre_usuario,
                 "nueva_contraseña": nueva_password
             }
-            respuesta = requests.post(f"{self.base_url}/auth/cambiar_contraseña", json=datos)
+            respuesta = requests.post(url, json=datos, timeout=5)
             resultado = respuesta.json()
             print("--- RESPUESTA DE LA API (CAMBIAR CONTRASEÑA) ---")
             print(resultado)
             return resultado
-        except requests.exceptions.RequestException:
+        except requests.exceptions.RequestException as e:
+            print(f"Error: {e}")
             return {'status': 'error', 'message': 'No se pudo conectar al servidor API.'}
 
 
