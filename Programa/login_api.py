@@ -316,7 +316,7 @@ class AppAndamios(ctk.CTk):
             if resultado.get('status') == 'success':
                 self.auth.token_jwt = resultado.get('token')
                 notificar(self, "success", "Acceso Concedido",
-                          f"Bienvenido/a {nombre_usuario}\nID de Usuario: {resultado.get('user_id', 'N/A')}")
+                          f"Bienvenido/a {nombre_usuario}\n¡Has iniciado sesión correctamente!")
                 # TODO: callback=self.mostrar_menu_principal
             else:
                 msg = resultado.get('message') or resultado.get('detail') or resultado.get('error') or str(resultado)
