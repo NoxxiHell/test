@@ -67,7 +67,7 @@ class AuthAPIClient:
         """Verifica el token recibido por correo"""
         try:
             datos = {"token": token}
-            respuesta = requests.post(f"{self.base_url}/auth/verificar_token", json=datos)
+            respuesta = requests.post("http://127.0.0.1:8000/auth/verificar_token", json=datos)
             resultado = respuesta.json()
             print("--- RESPUESTA DE LA API (VERIFICAR TOKEN) ---")
             print(resultado)
@@ -78,7 +78,7 @@ class AuthAPIClient:
     def cambiar_contrasena(self, nombre_usuario: str, nueva_password: str) -> dict:
         try:
             # ✅ URL con ñ codificada para evitar errores de encoding
-            url = f"{self.base_url}/auth/cambiar_contrase%C3%B1a"
+            url = "http://127.0.0.1:8000/auth/cambiar_contrase%C3%B1a"
             datos = {
                 "usuario": nombre_usuario,
                 "nueva_contraseña": nueva_password
