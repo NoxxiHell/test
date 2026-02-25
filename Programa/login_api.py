@@ -89,16 +89,19 @@ class AuthAPIClient:
             print(f"Datos: {datos}")
             respuesta = requests.post(url, json=datos, timeout=5)
             print(f"HTTP Status: {respuesta.status_code}")
-            print(f"Body: '{respuesta.text}'")
-            # Respuesta vacia con 200/204 = exito
-            if respuesta.status_code in (200, 201, 204) and not respuesta.text.strip():
-                return {"status": "success", "message": "Contrasena actualizada correctamente."}
+            print(f"Body raw: '{respuesta.text}'")
+            # Si el body esta vacio pero el status es exitoso = OK
+            if not respuesta.text.strip():
+                if respuesta.status_code in (200, 201, 204):
+                    return {"status": "success", "message": "Contrasena actualizada."}
+                else:
+                    return {"status": "error", "message": f"Error HTTP {respuesta.status_code}"}
+            # Si hay body, parseamos JSON
             resultado = respuesta.json()
-            print("--- RESPUESTA CAMBIAR CONTRASENA ---")
-            print(resultado)
+            print(f"Respuesta: {resultado}")
             return resultado
         except Exception as e:
-            print(f"Error: {e}")
+            print(f"Excepcion: {e}")
             return {"status": "error", "message": f"Error: {e}"}
 
 
