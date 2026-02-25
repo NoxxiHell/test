@@ -21,7 +21,7 @@ COLOR_VERDE = "#2e7d32"
 class AuthAPIClient:
     def __init__(self):
         self.base_url = "http://192.168.137.50:8000"
-        self.token_jwt = None  # Se guarda aquí después del login exitoso
+        self.token_jwt = None
 
     def login(self, nombre_usuario: str, password: str) -> dict:
         try:
@@ -32,7 +32,7 @@ class AuthAPIClient:
             print(resultado)
             print("-----------------------------------")
             return resultado
-        except requests.exceptions.RequestException as e:
+        except requests.exceptions.RequestException:
             return {'status': 'error', 'message': 'No se pudo conectar al servidor API.'}
 
     def registrar_usuario(self, nombre_usuario: str, correo: str, password: str) -> dict:
@@ -47,35 +47,20 @@ class AuthAPIClient:
             resultado = respuesta.json()
             print("--- RESPUESTA DE LA API (REGISTRO) ---")
             print(resultado)
-            print("--------------------------------------")
             return resultado
-        except requests.exceptions.RequestException as e:
-            return {'status': 'error', 'message': 'No se pudo conectar al servidor API.'}
-
-    def pedir_token(self, correo: str) -> dict:
-        """Solicita el envío del token al correo del usuario"""
-        try:
-            datos = {"correo_electronico": correo}
-            respuesta = requests.post(f"{self.base_url}/auth/pedir_token", json=datos)
-            resultado = respuesta.json()
-            print("--- RESPUESTA DE LA API (PEDIR TOKEN) ---")
-            print(resultado)
-            print("-----------------------------------------")
-            return resultado
-        except requests.exceptions.RequestException as e:
+        except requests.exceptions.RequestException:
             return {'status': 'error', 'message': 'No se pudo conectar al servidor API.'}
 
     def verificar_token(self, token: int) -> dict:
-        """Verifica el token recibido por correo"""
+        """Verifica el token del usuario (solo recibe el token)"""
         try:
             datos = {"token": token}
             respuesta = requests.post(f"{self.base_url}/auth/verificar_token", json=datos)
             resultado = respuesta.json()
             print("--- RESPUESTA DE LA API (VERIFICAR TOKEN) ---")
             print(resultado)
-            print("---------------------------------------------")
             return resultado
-        except requests.exceptions.RequestException as e:
+        except requests.exceptions.RequestException:
             return {'status': 'error', 'message': 'No se pudo conectar al servidor API.'}
 
     def cambiar_contrasena(self, nombre_usuario: str, nueva_password: str) -> dict:
@@ -88,9 +73,8 @@ class AuthAPIClient:
             resultado = respuesta.json()
             print("--- RESPUESTA DE LA API (CAMBIAR CONTRASEÑA) ---")
             print(resultado)
-            print("------------------------------------------------")
             return resultado
-        except requests.exceptions.RequestException as e:
+        except requests.exceptions.RequestException:
             return {'status': 'error', 'message': 'No se pudo conectar al servidor API.'}
 
 
@@ -200,7 +184,9 @@ class AppAndamios(ctk.CTk):
         ctk.CTkButton(frame_registro, text="REGISTRARSE", command=self.ejecutar_registro, width=320, height=45, font=("Roboto", 15, "bold"), fg_color=COLOR_ROJO, hover_color="#b71c1c", corner_radius=10).pack(pady=20)
         ctk.CTkButton(frame_registro, text="← Regresar", command=self.mostrar_login, width=320, height=40, font=("Roboto", 13), fg_color="transparent", border_width=2, border_color=COLOR_GRIS_CLARO, hover_color=COLOR_AZUL_MARINO, text_color=COLOR_GRIS_CLARO).pack()
 
-    # ======================== VISTA DE RECUPERACIÓN (3 PASOS) ========================
+    # ======================== VISTA DE RECUPERACIÓN ========================
+    # Diseño original: usuario + correo + token visibles desde el inicio
+    # Al verificar OK → cambia a formulario de nueva contraseña
 
     def mostrar_recuperar(self):
         self.limpiar_ventana()
@@ -226,18 +212,19 @@ class AppAndamios(ctk.CTk):
 
         self._lbl_instruccion = ctk.CTkLabel(
             self._frame_rec,
-            text="Paso 1: Ingresa tu usuario y correo\npara recibir tu token por email.",
-            font=("Roboto", 13), text_color=COLOR_GRIS_CLARO, justify="center"
+            text="Ingresa tus datos y el token de 4 dígitos.",
+            font=("Roboto", 13), text_color=COLOR_GRIS_CLARO
         )
         self._lbl_instruccion.pack(pady=5)
 
         self._form_rec = ctk.CTkFrame(self._frame_rec, fg_color="transparent")
         self._form_rec.pack(fill="x", pady=10)
 
+        # ── Muestra los 3 campos desde el inicio (diseño original) ──
         self._render_recuperar_paso1()
 
         self._btn_rec_accion = ctk.CTkButton(
-            self._frame_rec, text="ENVIAR TOKEN AL CORREO", command=self._procesar_recuperacion,
+            self._frame_rec, text="VERIFICAR IDENTIDAD", command=self._procesar_recuperacion,
             width=320, height=45, font=("Roboto", 15, "bold"), fg_color=COLOR_ROJO,
             hover_color="#b71c1c", corner_radius=10
         )
@@ -250,7 +237,7 @@ class AppAndamios(ctk.CTk):
         ).pack()
 
     def _render_recuperar_paso1(self):
-        """Paso 1: Usuario + Correo → solicita envío del token"""
+        """3 campos visibles desde el inicio: usuario, correo y token"""
         for w in self._form_rec.winfo_children():
             w.destroy()
 
@@ -266,31 +253,21 @@ class AppAndamios(ctk.CTk):
         )
         self._rec_correo.pack(pady=8)
 
-    def _render_recuperar_paso2(self):
-        """Paso 2: Ingresar token recibido por correo"""
-        for w in self._form_rec.winfo_children():
-            w.destroy()
-
-        self._lbl_icono_rec.configure(text="📧")
-        self._lbl_titulo_rec.configure(text="VERIFICAR TOKEN")
-        self._lbl_instruccion.configure(text="Paso 2: Ingresa el token de 4 dígitos\nque recibiste en tu correo.")
-        self._btn_rec_accion.configure(text="VERIFICAR TOKEN", fg_color=COLOR_AMARILLO, hover_color="#f57f17", text_color="#000000")
-
         self._rec_token = ctk.CTkEntry(
             self._form_rec, placeholder_text="🔑 Token (4 dígitos)", width=320, height=45,
-            font=("Roboto", 13), fg_color=COLOR_AZUL_MARINO, border_color=COLOR_AMARILLO, border_width=2
+            font=("Roboto", 13), fg_color=COLOR_AZUL_MARINO, border_color=COLOR_ROJO, border_width=2
         )
         self._rec_token.pack(pady=8)
 
-    def _render_recuperar_paso3(self):
-        """Paso 3: Nueva contraseña"""
+    def _render_recuperar_paso2(self):
+        """Después de verificar: campos de nueva contraseña"""
         for w in self._form_rec.winfo_children():
             w.destroy()
 
         self._lbl_icono_rec.configure(text="✅")
         self._lbl_titulo_rec.configure(text="NUEVA CONTRASEÑA")
-        self._lbl_instruccion.configure(text="Paso 3: Identidad verificada.\nCrea tu nueva contraseña.")
-        self._btn_rec_accion.configure(text="GUARDAR CONTRASEÑA", fg_color=COLOR_VERDE, hover_color="#1b5e20", text_color=COLOR_BLANCO)
+        self._lbl_instruccion.configure(text="Identidad verificada. Crea tu nueva contraseña.")
+        self._btn_rec_accion.configure(text="GUARDAR CONTRASEÑA", fg_color=COLOR_VERDE, hover_color="#1b5e20")
 
         self._rec_nueva_pass = ctk.CTkEntry(
             self._form_rec, placeholder_text="🔒 Nueva Contraseña", show="●", width=320, height=45,
@@ -323,7 +300,7 @@ class AppAndamios(ctk.CTk):
                 "✓ Acceso Concedido",
                 f"Bienvenido/a {nombre_usuario}\n\nID de Usuario: {resultado.get('user_id', 'N/A')}"
             )
-            # TODO: Navegar a pantalla principal: self.mostrar_menu_principal()
+            # TODO: self.mostrar_menu_principal()
         else:
             mensaje_error = (
                 resultado.get('message') or
@@ -358,7 +335,7 @@ class AppAndamios(ctk.CTk):
                 "✓ Registro Exitoso",
                 f"Usuario creado correctamente.\n\n"
                 f"🔑 TU TOKEN DE ACCESO: {resultado.get('token', 'N/A')}\n\n"
-                f"⚠ Guárdalo en un lugar seguro."
+                f"⚠ Guárdalo en un lugar seguro. Lo necesitarás si olvidas tu contraseña."
             )
             self.mostrar_login()
         else:
@@ -366,32 +343,14 @@ class AppAndamios(ctk.CTk):
             messagebox.showerror("Error en Registro", msg)
 
     def _procesar_recuperacion(self):
-        # ── PASO 1: Solicitar token al correo ─────────────────────────────────
+        # ── PASO 1: Verificar identidad con usuario + correo + token ──────────
         if self._rec_paso == 1:
             usuario = self._rec_usuario.get().strip()
             correo = self._rec_correo.get().strip()
-
-            if not usuario or not correo:
-                messagebox.showwarning("Campos Vacíos", "Por favor, completa usuario y correo.")
-                return
-
-            resultado = self.auth.pedir_token(correo)
-
-            if resultado.get('status') == 'success' or resultado.get('success'):
-                self._rec_usuario_guardado = usuario
-                self._rec_paso = 2
-                self._render_recuperar_paso2()
-                messagebox.showinfo("📧 Token Enviado", "Se envió un token a tu correo.\nRevísalo e ingrésalo a continuación.")
-            else:
-                msg = resultado.get('message') or resultado.get('detail') or str(resultado)
-                messagebox.showerror("Error", msg)
-
-        # ── PASO 2: Verificar token ────────────────────────────────────────────
-        elif self._rec_paso == 2:
             token_str = self._rec_token.get().strip()
 
-            if not token_str:
-                messagebox.showwarning("Campo Vacío", "Por favor, ingresa el token.")
+            if not all([usuario, correo, token_str]):
+                messagebox.showwarning("Campos Vacíos", "Por favor, completa todos los campos.")
                 return
 
             try:
@@ -400,17 +359,19 @@ class AppAndamios(ctk.CTk):
                 messagebox.showerror("Token Inválido", "El token debe contener solo números.")
                 return
 
+            # ✅ La API solo necesita el token para verificar
             resultado = self.auth.verificar_token(token_int)
 
             if resultado.get('status') == 'success' or resultado.get('success'):
-                self._rec_paso = 3
-                self._render_recuperar_paso3()
+                self._rec_usuario_guardado = usuario
+                self._rec_paso = 2
+                self._render_recuperar_paso2()
             else:
                 msg = resultado.get('message') or resultado.get('detail') or str(resultado)
                 messagebox.showerror("Error de Verificación", msg)
 
-        # ── PASO 3: Cambiar contraseña ─────────────────────────────────────────
-        elif self._rec_paso == 3:
+        # ── PASO 2: Guardar nueva contraseña ──────────────────────────────────
+        elif self._rec_paso == 2:
             nueva_pass = self._rec_nueva_pass.get()
             confirma_pass = self._rec_confirma_pass.get()
 
@@ -429,7 +390,7 @@ class AppAndamios(ctk.CTk):
             resultado = self.auth.cambiar_contrasena(self._rec_usuario_guardado, nueva_pass)
 
             if resultado.get('status') == 'success' or resultado.get('success'):
-                messagebox.showinfo("✅ Éxito", "Contraseña actualizada correctamente.\nYa puedes iniciar sesión.")
+                messagebox.showinfo("✅ Éxito", "Contraseña actualizada y cuenta reactivada.\nYa puedes iniciar sesión.")
                 self.mostrar_login()
             else:
                 msg = resultado.get('message') or resultado.get('detail') or str(resultado)
