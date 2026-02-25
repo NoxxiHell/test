@@ -1,5 +1,7 @@
+# ============================================================================
 # MÓDULO: Lógica de Autenticación — Modelo USUARIOS
 # Tablas: Usuario, Datos_Usuario, Rol_Usuario, Token, Bitacora_Sesion
+# ============================================================================
 
 import mysql.connector
 import hashlib
@@ -180,15 +182,6 @@ class AuthLogic:
     # ------------------------------------------------------------------
 
     def verificar_token(self, nombre_usuario: str, correo: str, token: int) -> dict:
-        """
-        Verifica los 3 datos de identidad:
-          - nombre_usuario  → Usuario.nombre_usuario
-          - correo          → Usuario.correo_electronico
-          - token           → Token.token (INT 4 dígitos)
-
-        Returns:
-            dict: {'success': bool, 'message': str, 'idUsuario': int | None}
-        """
         conn = self.obtener_conexion()
         if conn is None:
             return {'success': False, 'message': 'No se pudo conectar a la base de datos',
@@ -197,7 +190,6 @@ class AuthLogic:
         cursor = conn.cursor(dictionary=True)
 
         try:
-            # 1. Buscar usuario por nombre_usuario Y correo_electronico
             cursor.execute(
                 """
                 SELECT idUsuario, estado_cuenta
@@ -210,7 +202,6 @@ class AuthLogic:
             usuario = cursor.fetchone()
 
             if not usuario:
-                # Mensaje genérico para no revelar cuál dato falló
                 return {'success': False,
                         'message': 'Los datos ingresados no coinciden con ningún usuario',
                         'idUsuario': None}
@@ -220,7 +211,6 @@ class AuthLogic:
                         'message': 'Cuenta bloqueada. Contacta al Subdirector General.',
                         'idUsuario': None}
 
-            # 2. Verificar token
             cursor.execute(
                 "SELECT idToken FROM Token WHERE Usuario_idUsuario = %s AND token = %s",
                 (usuario['idUsuario'], token)
@@ -239,9 +229,6 @@ class AuthLogic:
     # ------------------------------------------------------------------
 
     def cambiar_contrasena(self, id_usuario: int, nueva_password: str) -> dict:
-        """
-        Guarda la nueva contraseña (SHA-256) y reactiva la cuenta si estaba bloqueada.
-        """
         conn = self.obtener_conexion()
         if conn is None:
             return {'success': False, 'message': 'No se pudo conectar a la base de datos'}
