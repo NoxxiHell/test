@@ -81,7 +81,7 @@ class AuthAPIClient:
                 "usuario": nombre_usuario,
                 "nueva_contraseña": nueva_password
             }
-            respuesta = requests.post(f"{self.base_url}/auth/cambiar-contrasena", json=datos)
+            respuesta = requests.post(f"{self.base_url}/auth/cambiar_contraseña", json=datos)
             resultado = respuesta.json()
             print("--- RESPUESTA DE LA API (CAMBIAR CONTRASEÑA) ---")
             print(resultado)
