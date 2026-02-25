@@ -26,95 +26,82 @@ _TIPOS = {
     "error":   ("✗",  "#c62828", "#e53935"),
 }
 
-class Notificacion(ctk.CTkToplevel):
-    def __init__(self, parent, tipo, titulo, mensaje, callback=None):
-        super().__init__(parent)
-        self._callback = callback
-        self._parent = parent
 
-        self.overrideredirect(True)
-        self.attributes("-topmost", True)
-        self.attributes("-alpha", 0.0)
-        self.configure(fg_color="#1c2833")
+class Notificacion:
+    """
+    Notificacion como FRAME dentro de la ventana principal.
+    Nunca sale del programa, no es una ventana del SO.
+    """
+    def __init__(self, parent, tipo, titulo, mensaje, callback=None):
+        self._parent   = parent
+        self._callback = callback
 
         icono, c_borde, c_btn = _TIPOS.get(tipo, _TIPOS["info"])
 
-        # Borde de color
-        borde = ctk.CTkFrame(self, fg_color=c_borde, corner_radius=16)
-        borde.pack(fill="both", expand=True)
+        # Overlay oscuro semitransparente que cubre toda la ventana
+        self._overlay = ctk.CTkFrame(parent, fg_color="#0d1520", corner_radius=0)
+        self._overlay.place(x=0, y=0, relwidth=1, relheight=1)
+        self._overlay.lift()
 
-        inner = ctk.CTkFrame(borde, fg_color="#1c2833", corner_radius=13)
+        # Caja de notificación centrada dentro del overlay
+        self._caja = ctk.CTkFrame(self._overlay, fg_color=c_borde, corner_radius=16, width=320, height=280)
+        self._caja.place(relx=0.5, rely=0.5, anchor="center")
+        self._caja.pack_propagate(False)
+
+        inner = ctk.CTkFrame(self._caja, fg_color="#1c2833", corner_radius=13)
         inner.pack(fill="both", expand=True, padx=3, pady=3)
 
         # Círculo con ícono
         circulo = ctk.CTkFrame(inner, fg_color=c_btn, corner_radius=35, width=70, height=70)
-        circulo.pack(pady=(24, 10))
+        circulo.pack(pady=(22, 8))
         circulo.pack_propagate(False)
-        ctk.CTkLabel(circulo, text=icono, font=("Arial", 30, "bold"), text_color=COLOR_BLANCO).place(relx=0.5, rely=0.5, anchor="center")
+        ctk.CTkLabel(circulo, text=icono, font=("Arial", 28, "bold"), text_color=COLOR_BLANCO).place(relx=0.5, rely=0.5, anchor="center")
 
-        ctk.CTkLabel(inner, text=titulo, font=("Roboto", 15, "bold"), text_color=COLOR_BLANCO).pack(pady=(2, 6))
-        ctk.CTkFrame(inner, height=1, fg_color=c_borde).pack(fill="x", padx=28, pady=2)
-        ctk.CTkLabel(inner, text=mensaje, font=("Roboto", 12), text_color=COLOR_GRIS_CLARO, wraplength=270, justify="center").pack(pady=(8, 16), padx=20)
+        ctk.CTkLabel(inner, text=titulo, font=("Roboto", 14, "bold"), text_color=COLOR_BLANCO).pack(pady=(2, 5))
+        ctk.CTkFrame(inner, height=1, fg_color=c_borde).pack(fill="x", padx=25, pady=2)
+        ctk.CTkLabel(inner, text=mensaje, font=("Roboto", 12), text_color=COLOR_GRIS_CLARO, wraplength=260, justify="center").pack(pady=(7, 12), padx=16)
 
-        ctk.CTkButton(inner, text="  Aceptar  ", command=self._cerrar, height=40,
-                      font=("Roboto", 13, "bold"), fg_color=c_btn, hover_color=c_borde,
-                      corner_radius=10, width=160).pack(pady=(0, 24))
+        ctk.CTkButton(inner, text="  Aceptar  ", command=self._cerrar,
+                      height=38, font=("Roboto", 13, "bold"),
+                      fg_color=c_btn, hover_color=c_borde,
+                      corner_radius=10, width=150).pack(pady=(0, 20))
 
-        # ── Posición: DENTRO de la ventana padre ──────────────────────────────
-        self.update_idletasks()
-        w = 340
-        h = self.winfo_reqheight()
+        # Fade in del overlay
+        self._alpha = 0.0
+        self._fade_in()
 
-        # Forzar que la geometría del padre esté actualizada
-        parent.update_idletasks()
-        px = parent.winfo_rootx()
-        py = parent.winfo_rooty()
-        pw = parent.winfo_width()
-        ph = parent.winfo_height()
-
-        # Centrar dentro del padre, con límites para no salirse
-        x = px + (pw - w) // 2
-        y = py + (ph - h) // 2
-
-        # Asegurarse que no salga de la pantalla
-        screen_w = parent.winfo_screenwidth()
-        screen_h = parent.winfo_screenheight()
-        x = max(px, min(x, px + pw - w))
-        y = max(py, min(y, py + ph - h))
-        x = max(0, min(x, screen_w - w))
-        y = max(0, min(y, screen_h - h))
-
-        self.geometry(f"{w}x{h}+{x}+{y}")
-
-        # Deshabilitar clic fuera (modal)
-        self.grab_set()
-
-        # Fade in
-        self._fade(0.0, 1.0, pasos=14, delay=18)
-
-    def _fade(self, desde, hasta, pasos, delay):
-        step = (hasta - desde) / pasos
-        def tick(a, n):
+    def _fade_in(self):
+        if self._alpha < 0.92:
+            self._alpha = min(self._alpha + 0.07, 0.92)
             try:
-                self.attributes("-alpha", max(0.0, min(1.0, a)))
-                if n > 0:
-                    self.after(delay, tick, a + step, n - 1)
+                self._overlay.configure(fg_color=self._alpha_color(self._alpha))
             except Exception:
                 pass
-        tick(desde + step, pasos - 1)
+            self._parent.after(18, self._fade_in)
+
+    def _alpha_color(self, alpha):
+        # Mezcla el color oscuro con el fondo según el alpha
+        v = int(alpha * 30)
+        return f"#{v:02x}{v+8:02x}{v+15:02x}"
 
     def _cerrar(self):
-        self._fade(1.0, 0.0, pasos=10, delay=15)
-        self.after(180, self._destruir)
+        self._fade_out()
 
-    def _destruir(self):
-        try:
-            self.grab_release()
-            self.destroy()
-        except Exception:
-            pass
-        if self._callback:
-            self._callback()
+    def _fade_out(self):
+        if self._alpha > 0.0:
+            self._alpha = max(self._alpha - 0.1, 0.0)
+            try:
+                self._overlay.configure(fg_color=self._alpha_color(self._alpha))
+            except Exception:
+                pass
+            self._parent.after(15, self._fade_out)
+        else:
+            try:
+                self._overlay.destroy()
+            except Exception:
+                pass
+            if self._callback:
+                self._callback()
 
 
 def notificar(parent, tipo, titulo, mensaje, callback=None):
