@@ -244,6 +244,7 @@ class AppAndamios(ctk.CTk):
 
         self._rec_paso = 1
         self._rec_usuario_guardado = None
+        self._rec_user_id = None
 
         self._frame_rec = ctk.CTkFrame(self, fg_color=COLOR_AZUL_ACENTO, corner_radius=20)
         self._frame_rec.pack(pady=30, padx=40, fill="both", expand=True)
@@ -392,6 +393,8 @@ class AppAndamios(ctk.CTk):
                 return
             resultado = self.auth.verificar_token(token_int)
             if resultado.get('status') == 'success' or resultado.get('success'):
+                # Guardar el user_id que devuelve la API
+                self._rec_user_id = resultado.get('user_id')
                 self._rec_paso = 3
                 self._cargar_paso3()
             else:
@@ -410,7 +413,7 @@ class AppAndamios(ctk.CTk):
             if len(nueva_pass) < 4:
                 notificar(self, "warning", "Contraseña Débil", "Mínimo 4 caracteres.")
                 return
-            resultado = self.auth.cambiar_contrasena(self._rec_usuario_guardado, nueva_pass)
+            resultado = self.auth.cambiar_contrasena(self._rec_user_id, self._rec_usuario_guardado, nueva_pass)
             if resultado.get('status') == 'success' or resultado.get('success'):
                 notificar(self, "success", "Éxito",
                           "Contraseña actualizada correctamente.\nYa puedes iniciar sesión.",
