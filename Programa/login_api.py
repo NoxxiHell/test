@@ -80,7 +80,7 @@ class AuthAPIClient:
         try:
             # ✅ urllib.parse.quote codifica la ñ correctamente en la URL
             endpoint = quote("/auth/cambiar_contraseña", safe="/")
-            url = f"http://127.0.0.1:8000{endpoint}"
+            url = f"http://192.168.137.50:8000{endpoint}"
             datos = {
                 "usuario": nombre_usuario,
                 "nueva_contraseña": nueva_password
