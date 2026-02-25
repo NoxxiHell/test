@@ -4,8 +4,7 @@
 # ============================================================================
 
 import customtkinter as ctk
-from tkinter import messagebox
-from logica_auth import AuthLogic   # ← Importamos solo la lógica
+from logica_auth import AuthLogic   # ← Importamos solo la lógica (messagebox eliminado)
 
 # --- CONFIGURACIÓN DE COLORES CORPORATIVOS ANDAMIOS TORRES ---
 ctk.set_appearance_mode("dark")
@@ -18,6 +17,55 @@ COLOR_BLANCO      = "#ffffff"
 COLOR_AZUL_ACENTO = "#2c3e50"
 COLOR_AMARILLO    = "#f9a825"
 COLOR_VERDE       = "#2e7d32"
+
+
+# ============================================================================
+# CLASE PARA MENSAJES PERSONALIZADOS
+# ============================================================================
+class MensajePersonalizado(ctk.CTkToplevel):
+    def __init__(self, master, titulo, mensaje, tipo="info"):
+        super().__init__(master)
+        self.title(titulo)
+        self.geometry("400x230")
+        self.configure(fg_color=COLOR_AZUL_MARINO)
+        self.resizable(False, False)
+        
+        # Hace que la ventana sea modal (bloquea la principal)
+        self.transient(master)
+        self.grab_set()
+
+        # Centrar la ventana respecto a la principal
+        self.update_idletasks()
+        x = master.winfo_x() + (master.winfo_width() // 2) - (400 // 2)
+        y = master.winfo_y() + (master.winfo_height() // 2) - (230 // 2)
+        self.geometry(f"+{x}+{y}")
+
+        # Configuración según el tipo de mensaje
+        if tipo == "info":
+            color_icono = COLOR_VERDE
+            icono = "✓"
+        elif tipo == "warning":
+            color_icono = COLOR_AMARILLO
+            icono = "⚠"
+        else: # error
+            color_icono = COLOR_ROJO
+            icono = "✗"
+
+        # Contenedor principal
+        frame = ctk.CTkFrame(self, fg_color=COLOR_AZUL_ACENTO, corner_radius=15)
+        frame.pack(pady=20, padx=20, fill="both", expand=True)
+
+        # Icono y Título
+        ctk.CTkLabel(frame, text=icono, font=("Arial", 30, "bold"), text_color=color_icono).pack(pady=(10, 0))
+        ctk.CTkLabel(frame, text=titulo, font=("Roboto", 16, "bold"), text_color=COLOR_BLANCO).pack()
+
+        # Mensaje
+        ctk.CTkLabel(frame, text=mensaje, font=("Roboto", 13), text_color=COLOR_GRIS_CLARO, justify="center", wraplength=320).pack(pady=(10, 15))
+
+        # Botón Aceptar
+        ctk.CTkButton(frame, text="Aceptar", command=self.destroy,
+                      width=120, height=35, font=("Roboto", 13, "bold"),
+                      fg_color=color_icono, hover_color="#2c3e50").pack(pady=(0, 15))
 
 
 # ============================================================================
@@ -136,9 +184,6 @@ class AppAndamios(ctk.CTk):
 
     # =========================================================================
     # VISTA: RECUPERAR CONTRASEÑA (2 pasos)
-    #
-    #  Paso 1 🔑 → Usuario + Correo + Token  →  [VERIFICAR IDENTIDAD]
-    #  Paso 2 ✅ → Nueva contraseña          →  [GUARDAR CONTRASEÑA]
     # =========================================================================
 
     def mostrar_recuperar(self):
@@ -185,7 +230,6 @@ class AppAndamios(ctk.CTk):
         self._render_paso1()
 
     def _render_paso1(self):
-        """Paso 1: usuario + correo + token"""
         for w in self._form.winfo_children():
             w.destroy()
 
@@ -211,7 +255,6 @@ class AppAndamios(ctk.CTk):
         self._inp_token.pack(pady=8)
 
     def _render_paso2(self):
-        """Paso 2: nueva contraseña"""
         for w in self._form.winfo_children():
             w.destroy()
 
@@ -240,26 +283,24 @@ class AppAndamios(ctk.CTk):
         password = self.ent_pass.get()
 
         if not usuario or not password:
-            messagebox.showwarning("Campos Vacíos", "Por favor completa todos los campos")
+            MensajePersonalizado(self, "Campos Vacíos", "Por favor completa todos los campos", "warning")
             return
 
         resultado = self.auth.login(usuario, password)
 
         if resultado.get('success'):
             user = resultado.get('user', {})
-            messagebox.showinfo("✓ Acceso Concedido",
-                f"Bienvenido/a {user.get('nombre', usuario)}\n\n"
-                f"Rol:    {user.get('rango', 'N/A')}\n"
-                f"Puesto: {user.get('puesto', 'N/A')}")
+            mensaje = (f"Bienvenido/a {user.get('nombre', usuario)}\n\n"
+                       f"Rol:    {user.get('rango', 'N/A')}\n"
+                       f"Puesto: {user.get('puesto', 'N/A')}")
+            MensajePersonalizado(self, "Acceso Concedido", mensaje, "info")
             # TODO: self.mostrar_menu_principal(user)
 
         elif resultado.get('bloqueado'):
-            messagebox.showerror("🔒 Cuenta Bloqueada",
-                "Tu cuenta ha sido bloqueada por seguridad.\n\n"
-                "Contacta al Subdirector General.")
+            mensaje = "Tu cuenta ha sido bloqueada por seguridad.\n\nContacta al Subdirector General."
+            MensajePersonalizado(self, "Cuenta Bloqueada", mensaje, "error")
         else:
-            messagebox.showerror("✗ Error de Autenticación",
-                resultado.get('message', 'Credenciales incorrectas.'))
+            MensajePersonalizado(self, "Error de Autenticación", resultado.get('message', 'Credenciales incorrectas.'), "error")
 
     def ejecutar_registro(self):
         usuario          = self.reg_usuario.get().strip()
@@ -268,25 +309,25 @@ class AppAndamios(ctk.CTk):
         password_confirm = self.reg_pass_confirm.get()
 
         if not all([usuario, password, password_confirm]):
-            messagebox.showwarning("Campos Vacíos", "Usuario y contraseñas son obligatorios")
+            MensajePersonalizado(self, "Campos Vacíos", "Usuario y contraseñas son obligatorios", "warning")
             return
         if password != password_confirm:
-            messagebox.showwarning("Contraseñas no coinciden", "Las contraseñas no son iguales")
+            MensajePersonalizado(self, "Contraseñas no coinciden", "Las contraseñas no son iguales", "warning")
             return
         if len(password) < 4:
-            messagebox.showwarning("Contraseña Débil", "Mínimo 4 caracteres")
+            MensajePersonalizado(self, "Contraseña Débil", "Mínimo 4 caracteres", "warning")
             return
 
         resultado = self.auth.registrar_usuario(usuario, correo, password)
 
         if resultado.get('success'):
-            messagebox.showinfo("✓ Registro Exitoso",
-                f"Usuario creado correctamente.\n\n"
-                f"🔑 TU TOKEN DE ACCESO: {resultado.get('token', 'N/A')}\n\n"
-                f"⚠ Guárdalo. Lo necesitarás si olvidas tu contraseña.")
+            mensaje = (f"Usuario creado correctamente.\n\n"
+                       f"🔑 TU TOKEN DE ACCESO: {resultado.get('token', 'N/A')}\n\n"
+                       f"⚠ Guárdalo. Lo necesitarás si olvidas tu contraseña.")
+            MensajePersonalizado(self, "Registro Exitoso", mensaje, "info")
             self.mostrar_login()
         else:
-            messagebox.showerror("Error en Registro", resultado.get('message', 'Error desconocido'))
+            MensajePersonalizado(self, "Error en Registro", resultado.get('message', 'Error desconocido'), "error")
 
     def _procesar_recuperacion(self):
         # ── PASO 1: Verificar identidad ───────────────────────────────────────
@@ -296,12 +337,12 @@ class AppAndamios(ctk.CTk):
             token_str = self._inp_token.get().strip()
 
             if not all([usuario, correo, token_str]):
-                messagebox.showwarning("Campos Vacíos", "Completa todos los campos.")
+                MensajePersonalizado(self, "Campos Vacíos", "Completa todos los campos.", "warning")
                 return
             try:
                 token_int = int(token_str)
             except ValueError:
-                messagebox.showerror("Token Inválido", "El token debe contener solo números.")
+                MensajePersonalizado(self, "Token Inválido", "El token debe contener solo números.", "error")
                 return
 
             resultado = self.auth.verificar_token(usuario, correo, token_int)
@@ -311,8 +352,7 @@ class AppAndamios(ctk.CTk):
                 self._rec_paso = 2
                 self._render_paso2()
             else:
-                messagebox.showerror("Error de Verificación",
-                    resultado.get('message', 'Datos incorrectos.'))
+                MensajePersonalizado(self, "Error de Verificación", resultado.get('message', 'Datos incorrectos.'), "error")
 
         # ── PASO 2: Guardar nueva contraseña ──────────────────────────────────
         elif self._rec_paso == 2:
@@ -320,24 +360,22 @@ class AppAndamios(ctk.CTk):
             confirma = self._inp_confirma_pass.get()
 
             if not nueva or not confirma:
-                messagebox.showwarning("Campos Vacíos", "Completa ambas contraseñas.")
+                MensajePersonalizado(self, "Campos Vacíos", "Completa ambas contraseñas.", "warning")
                 return
             if nueva != confirma:
-                messagebox.showerror("No Coinciden", "Las contraseñas no coinciden.")
+                MensajePersonalizado(self, "No Coinciden", "Las contraseñas no coinciden.", "error")
                 return
             if len(nueva) < 4:
-                messagebox.showwarning("Contraseña Débil", "Mínimo 4 caracteres.")
+                MensajePersonalizado(self, "Contraseña Débil", "Mínimo 4 caracteres.", "warning")
                 return
 
-            # Llama a la lógica con idUsuario (int) y nueva contraseña
             resultado = self.auth.cambiar_contrasena(self._rec_id_usuario, nueva)
 
             if resultado.get('success'):
-                messagebox.showinfo("✅ Éxito",
-                    "Contraseña actualizada y cuenta reactivada.\nYa puedes iniciar sesión.")
+                MensajePersonalizado(self, "Éxito", "Contraseña actualizada y cuenta reactivada.\nYa puedes iniciar sesión.", "info")
                 self.mostrar_login()
             else:
-                messagebox.showerror("Error", resultado.get('message', 'No se pudo actualizar.'))
+                MensajePersonalizado(self, "Error", resultado.get('message', 'No se pudo actualizar.'), "error")
 
 
 # ============================================================================
