@@ -1,6 +1,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
 import requests
+from urllib.parse import quote
 
 # --- CONFIGURACIÓN DE COLORES CORPORATIVOS ANDAMIOS TORRES ---
 ctk.set_appearance_mode("dark")
@@ -67,7 +68,7 @@ class AuthAPIClient:
         """Verifica el token recibido por correo"""
         try:
             datos = {"token": token}
-            respuesta = requests.post("http://127.0.0.1:8000/auth/verificar_token", json=datos)
+            respuesta = requests.post("http://192.168.137.50:8000/auth/verificar_token", json=datos)
             resultado = respuesta.json()
             print("--- RESPUESTA DE LA API (VERIFICAR TOKEN) ---")
             print(resultado)
@@ -77,20 +78,23 @@ class AuthAPIClient:
 
     def cambiar_contrasena(self, nombre_usuario: str, nueva_password: str) -> dict:
         try:
-            # ✅ URL con ñ codificada para evitar errores de encoding
-            url = "http://127.0.0.1:8000/auth/cambiar_contrase%C3%B1a"
+            # ✅ urllib.parse.quote codifica la ñ correctamente en la URL
+            endpoint = quote("/auth/cambiar_contraseña", safe="/")
+            url = f"http://127.0.0.1:8000{endpoint}"
             datos = {
                 "usuario": nombre_usuario,
                 "nueva_contraseña": nueva_password
             }
+            print(f"URL: {url}")
+            print(f"Datos: {datos}")
             respuesta = requests.post(url, json=datos, timeout=5)
             resultado = respuesta.json()
-            print("--- RESPUESTA DE LA API (CAMBIAR CONTRASEÑA) ---")
+            print("--- RESPUESTA CAMBIAR CONTRASEÑA ---")
             print(resultado)
             return resultado
         except requests.exceptions.RequestException as e:
-            print(f"Error: {e}")
-            return {'status': 'error', 'message': 'No se pudo conectar al servidor API.'}
+            print(f"Error conexion: {e}")
+            return {'status': 'error', 'message': f'Error: {e}'}
 
 
 # ============================================================================
