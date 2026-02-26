@@ -5,9 +5,9 @@ from pathlib import Path
 # Importamos las configuraciones y funciones base
 from config import AZUL_MARINO, BLANCO, cargar_json, cargar_base_datos
 
-# ejecutar_main.py
+# Importamos las vistas (Pestañas) que acabamos de crear
 from tab_liberacion1 import TabLiberacion
-from orden_Fabricacion import TabOrden
+from orden_fabricacion import TabOrden
 
 class AppAndamios(ctk.CTk):
     def __init__(self):
