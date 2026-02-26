@@ -134,7 +134,7 @@ class TabLiberacion(ctk.CTkFrame):
         ctk.CTkButton(self.lib1_btns_frame, text="➡️ IR A ORDENES DE FABRICACIÓN",
                       fg_color="#666666", hover_color=AZUL_MARINO,
                       font=("Arial", 13, "bold"), 
-                      command=lambda: self.app_principal.tabview.set("Orden de Fabricación"),
+                     command=lambda: self.app_principal.cambiar_vista("orden"),
                       width=230, height=42).pack(side="left", padx=8)
 
         self.lib1_scroll = scroll

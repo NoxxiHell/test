@@ -5,7 +5,7 @@ from pathlib import Path
 # Importamos las configuraciones y funciones base
 from config import AZUL_MARINO, BLANCO, cargar_json, cargar_base_datos
 
-# Importamos las vistas (Pestañas) que acabamos de crear
+# Importamos las vistas (Pestañas)
 from tab_liberacion1 import TabLiberacion
 from orden_fabricacion import TabOrden
 
@@ -33,23 +33,27 @@ class AppAndamios(ctk.CTk):
         ctk.CTkLabel(header, text="ANDAMIOS Y PROYECTOS TORRES S.A. DE C.V.",
                      font=("Arial", 22, "bold"), text_color=BLANCO).pack(pady=20)
 
-        # ── Tabs ──────────────────────────────────────────────
-        self.tabview = ctk.CTkTabview(self, segmented_button_selected_color="#c83232")
-        self.tabview.pack(padx=20, pady=10, fill="both", expand=True)
-
-        # Agregar las pestañas al visor
-        self.tab_lib1  = self.tabview.add("📦 Liberación 1")
-        self.tab_orden = self.tabview.add("Orden de Fabricación")
+        # ── Contenedor Principal (Reemplaza a las pestañas) ───
+        self.content_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.content_frame.pack(padx=20, pady=10, fill="both", expand=True)
 
         # ── Inyectar las Vistas ───────────────────────────────
-        # Le pasamos `app_principal=self` para que las pestañas puedan hablarse entre ellas (ej. cambiar de tab)
-        
-        self.vista_liberacion = TabLiberacion(self.tab_lib1, app_principal=self, lib1_data=self.lib1_data)
-        self.vista_liberacion.pack(fill="both", expand=True)
-
-        self.vista_orden = TabOrden(self.tab_orden, app_principal=self, ordenes=self.ordenes, 
+        self.vista_liberacion = TabLiberacion(self.content_frame, app_principal=self, lib1_data=self.lib1_data)
+        self.vista_orden = TabOrden(self.content_frame, app_principal=self, ordenes=self.ordenes, 
                                     base_datos=self.base_datos, lista_productos=self.lista_productos)
-        self.vista_orden.pack(fill="both", expand=True)
+
+        # Mostrar Liberación 1 por defecto al abrir el programa
+        self.cambiar_vista("liberacion")
+
+    def cambiar_vista(self, nombre_vista):
+        """Oculta todas las vistas y muestra solo la solicitada"""
+        self.vista_liberacion.pack_forget()
+        self.vista_orden.pack_forget()
+
+        if nombre_vista == "liberacion":
+            self.vista_liberacion.pack(fill="both", expand=True)
+        elif nombre_vista == "orden":
+            self.vista_orden.pack(fill="both", expand=True)
 
 
 if __name__ == "__main__":

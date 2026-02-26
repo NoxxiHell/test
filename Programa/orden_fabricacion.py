@@ -136,7 +136,7 @@ class TabOrden(ctk.CTkFrame):
         btns_frame.pack(pady=20)
 
         for texto, cmd, color in [
-            ("⬅️ REGRESAR A LIB-1",  lambda: self.app_principal.tabview.set("📦 Liberación 1"), "#666666"),
+            ("⬅️ REGRESAR A LIB-1",  lambda: self.app_principal.cambiar_vista("liberacion"), "#666666"),
             ("📄 GENERAR PDF",       self.generar_pdf,      AZUL_MARINO),
             ("💾 GUARDAR ORDEN",     self.procesar_orden,   ROJO_APT),
             ("➡️ IR A LIBERACIONES", self.abrir_liberacion, "#666666")
