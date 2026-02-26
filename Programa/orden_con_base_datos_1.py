@@ -22,7 +22,7 @@ BLANCO = "#ffffff"
 def cargar_base_datos():
     """Lee la hoja 'basededatos' del Excel y devuelve un dict indexado por descripción"""
     rutas_excel = [
-        "anteproyecto\FIG03-05 Orden de Fabricación.xlsx",
+        "Programa\FIG03-05 Orden de Fabricación.xlsx",
         "base_datos_apt.xlsx",
         
     ]
